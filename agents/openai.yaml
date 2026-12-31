@@ -1,4 +1,4 @@
 interface:
   display_name: "SCI Top Figure"
   short_description: "从顶刊范图中收藏图型与配色，按编号调用，用自己的数据绘制论文图"
-  default_prompt: "用 $sci-top-figure 的 F01 和内置示例数据，画一张三模型臭氧偏差分面图，附上数值对照图。"
+  default_prompt: "用 $sci-top-figure 参考我选的图型或范图，按附件中的变量、单位和分组绘图。"

@@ -14,7 +14,7 @@
 
 仅在已核实来源和图面后使用。默认分面和点图不读取任何地图。此接口只做文件一致性和部分排版检查，不能鉴别伪造图件、自动判断线位正确与否，也不代替主管部门审核。以下是程序输入约定，并非行政要求。
 
-将原始 JPG 或 PNG 与 UTF-8 编码的 map.json 放在同一项目目录，以原图左上角为像素原点。JSON 顶层使用下列键。先核实图件，随后记录校验值；不要仅凭文件哈希或域名认定权威性。
+将原始 JPG 或 PNG 与 UTF-8 编码的 map.json 放在同一项目目录，以原图左上角为像素原点。JSON 顶层使用下列键。先核实图件，随后记录校验值。不要仅凭文件哈希或域名认定权威性。
 
 | 键名 | 填写方法 |
 | --- | --- |
@@ -32,7 +32,7 @@
 
 ```bash
 python3 scripts/f01.py --view map --map-info ../map.json --input ../regions.csv \
-  --models A B C --metric "O₃ bias (model − observation, ppbv)" --out ../draft_f01
+  --models A B C --metric "CH₄ inversion bias (%)" --out ../draft_f01
 ```
 
 程序核对记录字段、政府域名、文件哈希、保护框和坐标，使用完整原图比例，将图例放在图幅外。碰到被保护元素时停止并指出区域。输出 f01_map_draft，仅用于审阅。更换底图或图幅时重新核对文件、位置和全部保护区域。

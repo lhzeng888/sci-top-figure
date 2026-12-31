@@ -33,7 +33,7 @@ def arguments():
     p.add_argument("--x-name", help="Short name of the method on the x-axis")
     p.add_argument("--y-name", help="Short name of the method on the y-axis")
     p.add_argument("--metric", help="Shared quantity and units. Smaller values must qualify.")
-    p.add_argument("--by", default="region", help="Display name for the optional region column")
+    p.add_argument("--by", help="Display name for the optional region column")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--width-mm", type=float, default=180)
     p.add_argument("--palette", default="P03")
@@ -44,12 +44,14 @@ def arguments():
     a = p.parse_args()
     if a.demo:
         a.input = DEMO
-        a.x_name = a.x_name or "Model A"
-        a.y_name = a.y_name or "Model B"
-        a.metric = a.metric or "absolute O₃ error (ppbv)"
-        a.thresholds = a.thresholds or [.5, 2.]
+        a.by = a.by or "height"
+        a.x_name = a.x_name or "Method A"
+        a.y_name = a.y_name or "Method B"
+        a.metric = a.metric or "absolute wind speed error (m/s)"
+        a.thresholds = a.thresholds or [.2, .6]
     elif a.input.resolve() == DEMO.resolve() or (a.input.is_file() and a.input.stat().st_size == DEMO.stat().st_size and a.input.read_bytes() == DEMO.read_bytes()):
         p.error("Use --demo for the supplied synthetic data.")
+    a.by = a.by or "region"
     if not a.thresholds or not all(v and v.strip() for v in (a.x_name, a.y_name, a.metric)):
         p.error("Provide --x-name --y-name --metric and --thresholds STRICT BROAD.")
     if a.x_name.strip() == a.y_name.strip():
@@ -113,7 +115,7 @@ def read_rows(a):
     return rows
 
 
-def summarize(rows):
+def summarize(rows, *, keep_order=False):
     n = len(rows)
     z = Counter(d["zone"] for d in rows)
     joint = z[KEYS[0]] + z[KEYS[1]]
@@ -123,7 +125,7 @@ def summarize(rows):
     bars = {}
     if rows[0]["region"]:
         by = {key:Counter(d["region"] for d in rows if d["zone"]==key) for key in KEYS[2:4]}
-        order = sorted(categories, key=lambda c:(-sum(t[c] for t in by.values()), c))
+        order = list(categories) if keep_order else sorted(categories, key=lambda c:(-sum(t[c] for t in by.values()), c))
         for key, sub in by.items():
             bars[key] = {k:sub[k] for k in order}
             assert sum(sub.values()) == z[key]
@@ -174,7 +176,7 @@ def side(fig, a, stats, notes):
         key.text(.126,y,label,fontsize=7.45,va="center")
         key.text(.993,y,f'{stats["exclusive"][k]:,}',fontsize=7.55,ha="right",va="center")
     key.plot([0,1],[.137]*2,lw=.5,color="#bac3c9")
-    key.text(0,.049, f"Single-model cutoff = {t2}",fontsize=7.4,color=GREY,va="center")
+    key.text(0,.049, f"Broad cutoff = {t2}",fontsize=7.4,color=GREY,va="center")
     if not stats["bars"] or a.no_bars:
         return
     categories = list(stats["bars"]["x_only"])
@@ -371,7 +373,7 @@ def main():
     configure()
     try:
         rows=read_rows(a)
-        stats=summarize(rows)
+        stats=summarize(rows, keep_order=a.demo)  # Demo heights follow their order in the CSV.
         notes=[]
         a.out.mkdir(exist_ok=True,parents=True)
         outputs=[a.out/("f02_scatter."+ext) for ext in set(a.formats)]

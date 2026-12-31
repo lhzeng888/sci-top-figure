@@ -55,8 +55,8 @@ def settings():
         p.error("--map-info needs --input with positions measured on the verified map and --view map or both.")
     if args.demo:
         args.input = ASSETS / "example.csv"
-        args.metric = args.metric or "O₃ bias (model − observation, ppbv)"
-        args.models = args.models or ["Model A", "Model B", "Model C"]
+        args.metric = args.metric or "CH₄ inversion bias (%)"
+        args.models = args.models or ["Case A", "Case B", "Case C"]
     elif not args.metric or not args.models:
         p.error("For your CSV, specify --metric including units and --models A B C.")
     if args.input.resolve() == (ASSETS / "example.csv").resolve() and not args.demo:
